@@ -1,4 +1,4 @@
-/* Cosmic Showcase Interactions, Slide-In Animations & Live Config Explorer (No Countdown / No Typing) */
+/* danny/dotfiles showcase: slide-in entrances, highlighter marks, config explorer */
 
 (() => {
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,6 +54,44 @@
       { threshold: 0.12 }
     );
     slideItems.forEach((el) => slideObserver.observe(el));
+  }
+
+
+  /* -----------------------------------------------------------
+   * 3b. Highlighter marks: split phrases so they wrap, then draw
+   *     each one on (left to right) as it scrolls into view.
+   * ----------------------------------------------------------- */
+  document.querySelectorAll('mark[data-split]').forEach((m) => {
+    if (m.querySelector('mark')) return;
+    const words = m.textContent.split(/\s+/).filter(Boolean);
+    if (words.length < 2) return;
+    const cls = Array.from(m.classList).find((c) => c.startsWith('hl-'));
+    const frag = document.createDocumentFragment();
+    words.forEach((w, j) => {
+      const s = document.createElement('mark');
+      s.className = 'w' + (j === words.length - 1 ? ' w-last' : '') + (cls ? ' ' + cls : '');
+      s.textContent = w;
+      frag.append(s, document.createTextNode(' '));
+    });
+    frag.lastChild.remove();
+    m.replaceChildren(frag);
+  });
+
+  const strokes = Array.from(document.querySelectorAll('mark')).filter((m) => !m.querySelector('mark'));
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('hl-anim');
+    const penObserver = new IntersectionObserver(
+      (entries) => {
+        const hits = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+        hits.forEach((m, i) => {
+          penObserver.unobserve(m);
+          // wait for the slide-in to land, then draw in reading order
+          setTimeout(() => m.classList.add('is-drawn'), 420 + i * 110);
+        });
+      },
+      { threshold: 0.6 }
+    );
+    strokes.forEach((m) => penObserver.observe(m));
   }
 
   /* -----------------------------------------------------------
@@ -508,10 +546,10 @@ bind = , Print, exec, grim -g "$(slurp)" ~/Pictures/screenshot.png`,
     if (file.isTerminal) {
       simContentEl.innerHTML = `
         <div class="starship-line">
-          <span class="seg seg-os">  NixOS </span>
-          <span class="seg seg-dir"> ~/dotfiles </span>
-          <span class="seg seg-git">  master </span>
-          <span class="seg seg-time">  26.05 </span>
+          <span class="seg seg-os">nixos</span>
+          <span class="seg seg-dir">~/dotfiles</span>
+          <span class="seg seg-git">master</span>
+          <span class="seg seg-time">26.05</span>
         </div>
         <div class="prompt-cmd"><span class="prompt-arrow">❯</span>fastfetch</div>
         <div class="fetch-grid">
@@ -541,7 +579,7 @@ bind = , Print, exec, grim -g "$(slurp)" ~/Pictures/screenshot.png`,
             <div class="code-preview-title">${escapeHtml(file.name)}</div>
             <div class="code-preview-desc">${escapeHtml(file.desc)}</div>
           </div>
-          <span class="sim-speed-pill">${escapeHtml(file.tag.toUpperCase())}</span>
+          <span class="sim-tag">${escapeHtml(file.tag)}</span>
         </div>
         <pre class="code-preview-pre">${highlightNix(file.raw)}</pre>
       `;
