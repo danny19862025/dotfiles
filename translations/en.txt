@@ -1,0 +1,234 @@
+1 | Danny's NixOS & Dotfiles — Declarative Linux from Desktop to Homelab
+2 | Declarative NixOS 26.05 Flakes, Home Manager, Hyprland + GNOME desktop dotfiles, custom MacBook CS8409 audio driver, automated rclone backups, and k3s homelab configuration.
+= | danny/dotfiles
+= | nixos 26.05
+5 | Explorer
+6 | Hosts
+7 | Config split
+8 | Cheatsheet
+9 | Repo
+10 | Primary
+= | GitHub
+= | /etc/nixos · flake.nix
+13 | Declarative Linux, from desktop to homelab.
+14 | Danny's NixOS flake for a TokyoNight workstation and a k3s worker node. Services and drivers are <1>set system-wide</1>, the shell and terminal are <2>set per user</2>, Hyprland and Waybar are <3>symlinked from dotfiles</3>, and nothing in <4>~/.config</4> is <5>edited by hand</5>.
+15 | <1/> Read the repo
+16 | Open the config explorer
+= | NixOS 26.05 · Home Manager
+= | GNOME (GDM) + Hyprland
+= | k3s agent 192.168.0.11
+= | Tailscale · WireGuard · rclone
+21 | Rebuild and switch
+22 | One flake command applies system packages, services, Home Manager and every symlinked dotfile together.
+= | nixos
+= | asus-worker
+25 | Rebuild target
+26 | <1>Edit the source</1>Change <2>configuration.nix</2>, <3>home.nix</3> or <4>dotfiles/*</4> under <5>/etc/nixos</5>.
+27 | <1>Rebuild the flake</1>NixOS and Home Manager switch together, with rollback if it breaks.
+28 | <1>Bump inputs</1>Run <2>sudo nix flake update</2>, or update only <3>zen-browser</3>.
+29 | Copy
+30 | <1>Place the k3s token</1>The cluster join token lives at <2>/etc/k3s-token</2>.
+31 | <1>Apply the worker flake</1>Sets static IP <2>192.168.0.11/24</2>, firewall rules and the <3>k3s</3> agent.
+32 | <1>Check the node</1>It joins the control plane at <2>192.168.0.10:6443</2>; <3>kubectl</3> is installed.
+= | ./explorer
+34 | The terminal, as it looks on the workstation.
+35 | The Ghostty <1>fastfetch</1> greeting, the real flake files, and six palettes to try them in. Filter the file list or copy any view.
+36 | Palette: <1>TokyoNight Moon</1>
+37 | Choose preview palette
+= | ./stack
+39 | Everything declared, everything in git.
+40 | The desktop rice, the shell prompt, the backup timers and the kernel module all live in Nix, so a rebuild puts the machine back exactly as it was.
+41 | All
+42 | Desktop & shell
+43 | Ops & backups
+44 | Hardware & flakes
+45 | Filter the stack
+= | dotfiles/hypr
+= | Wayland + GDM
+48 | Hyprland, with GNOME as the daily session
+49 | GNOME with GDM and NetworkManager is the stable everyday session. A full Hyprland setup sits beside it, symlinked declaratively through Home Manager.
+50 | Bezier animations, 2-pass blur and 15px rounded corners
+51 | Vertical right-docked Waybar with MPRIS, audio slider and SwayNC
+52 | Wofi and Rofi launchers, Wlogout power menu, cliphist clipboard and Pywal colours
+= | programs.ghostty
+54 | 0.85 opacity
+55 | Ghostty terminal
+56 | Managed by Home Manager with TokyoNight Moon colours, a translucent background and a Nerd Font.
+57 | TokyoNight Moon at 0.85 opacity
+58 | FantasqueSansM Nerd Font Mono, 16pt
+59 | 110×45 default window, Kitty themes kept as backup
+= | programs.zsh
+= | starship
+62 | Zsh, Starship and Neovim
+63 | The shell greets with <1>fastfetch</1>, with autosuggestions, syntax highlighting and Neovim as the default editor.
+64 | Starship segments for Git, Rust, Go, Node, Bun and PHP
+65 | <1>bat</1> aliased to <2>cat</2>, <3>ll</3> to <4>ls -la</4>
+66 | Neovim with <1>vi</1> and <2>vim</2> aliases
+= | systemd.user.timers
+= | rclone
+69 | Hourly rclone backups
+70 | A systemd user timer syncs <1>~/Documents</1> to <2>NixosBackup:NixosBackup</2> once the network is up.
+71 | Five minutes after boot, then every hour
+72 | Tailscale and WireGuard (UDP 51820)
+73 | Weekly Nix store GC, <1>--delete-older-than 7d</1>
+= | packages/
+75 | kernel module
+76 | MacBook CS8409 audio driver
+77 | A Nix derivation (<1>packages/snd-hda-cs8409.nix</1>) that patches and builds Cirrus Logic CS8409 speaker audio for 2016/2017 MacBook Pros.
+78 | Reproducible out-of-tree module build
+79 | PipeWire with 32-bit ALSA and Pulse support
+80 | systemd-boot EFI, auto-optimised Nix store
+= | flake.nix
+= | inputs
+83 | One nixpkgs, shared
+84 | Pinned to <1>nixos-26.05</1>, with <2>zen-browser</2> and <3>home-manager</3> following the same <4>nixpkgs</4> input so nothing downloads twice.
+85 | One nixpkgs evaluation through <1>follows</1>
+86 | <1>backupFileExtension = "backup"</1> guard
+87 | Zen Browser, Brave, Firefox and Claude Code installed
+= | ./hosts
+89 | Two hosts, one flake.
+90 | A graphical workstation and a headless Kubernetes node, both versioned and rebuilt from the same repository.
+91 | nixos · workstation
+92 | asus-worker · k3s
+93 | Select host
+94 | nixos, the daily workstation
+95 | NixOS 26.05 desktop with GNOME as the everyday session, a full Hyprland setup, Home Manager for the user, Tailscale and WireGuard, and automatic cloud backups.
+= | NixOS 26.05
+= | x86_64-linux
+= | Home Manager
+= | Australia/Sydney
+100 | Copy rebuild command
+101 | desktop
+102 | GNOME + GDM, the main session
+103 | Hyprland with Pywal, blur and rounded corners
+104 | Right-side Waybar, SwayNC, Wlogout
+105 | Wofi and Rofi, cliphist clipboard
+106 | apps & dev
+107 | Zen Browser (flake input), Brave, Firefox
+108 | Ghostty (TokyoNight Moon), Kitty, tmux
+109 | Neovim, Claude Code, git, bat, btop, htop
+110 | Flatpak, PipeWire (32-bit ALSA + Pulse)
+111 | network & ops
+112 | Tailscale, WireGuard (UDP 51820), OpenSSH
+113 | NetworkManager + wpa_supplicant
+114 | rclone timers → <1>NixosBackup</1>
+115 | Weekly Nix GC, 7 days kept
+116 | hardware & locale
+117 | <1>snd-hda-cs8409.nix</1> derivation
+118 | CS8409 audio, 2016/2017 MacBook Pro
+119 | systemd-boot EFI, auto-optimised store
+120 | asus-worker, the k3s agent
+121 | A minimal NixOS 26.05 server that joins the homelab Kubernetes cluster, with static networking and a locked-down firewall declared in the flake.
+= | k3s agent
+= | enp2s0 static
+124 | Copy worker command
+125 | kubernetes
+126 | Role <1>agent</1>, <2>--node-name=asus-worker</2>
+127 | Server <1>https://192.168.0.10:6443</1>
+128 | Token from <1>/etc/k3s-token</1>
+129 | <1>kubectl</1> installed
+130 | networking
+131 | <1>enp2s0</1>, DHCP off
+132 | Static <1>192.168.0.11/24</1>
+133 | Gateway <1>192.168.0.1</1>
+134 | DNS <1>192.168.0.10</1>, <2>1.1.1.1</2>
+135 | firewall & ssh
+136 | Firewall on
+137 | TCP <1>22</1> (SSH), <2>10250</2> (kubelet)
+138 | UDP <1>8472</1> (Flannel VXLAN)
+139 | shell & tools
+140 | Zsh with autosuggestions and highlighting
+141 | <1>nix-command</1> and <2>flakes</2> on
+= | ./CONFIG-VS-HOME.md
+143 | The colour says where a setting lives.
+144 | One question decides it: <1>does this affect every user on the machine, or only my account?</1>
+145 | System-wide
+146 | Every user. Lives in <1>configuration.nix</1>.
+147 | Per user
+148 | Only <1>danny</1>. Lives in <2>home.nix</2>.
+149 | Symlinked
+150 | Raw config files in <1>dotfiles/</1>, linked in by Home Manager.
+151 | Read-only
+152 | The result in <1>~/.config</1>. Never edit it there.
+153 | /etc/nixos/configuration.nix <1>· system</1>
+154 | <1>Hostname</1>, timezone (<2>Australia/Sydney</2>) and locale
+155 | <1>Services</1>: Tailscale, OpenSSH, PipeWire, CUPS, GDM
+156 | Bootloader, the <1>CS8409 kernel module</1> and firewall rules
+157 | System packages in <1>environment.systemPackages</1>
+158 | <1>rclone timers</1> and weekly Nix garbage collection
+159 | /etc/nixos/home.nix <1>· user</1>
+160 | <1>Git identity</1> (<2>programs.git</2>) and user CLI tools
+161 | <1>Zsh aliases</1>, autosuggestions and Starship
+162 | <1>Ghostty theme</1>, opacity and Nerd Font
+163 | Neovim as default editor (<1>vi</1> / <2>vim</2> aliases)
+164 | Recursive links for <1>hypr</1>, <2>waybar</2>, <3>rofi</3>, <4>wofi</4>, <5>wlogout</5>
+165 | <1>The one rule:</1> files Home Manager manages in <2>~/.config/</2> are <3>read-only links into the Nix store</3>. Edit under <4>/etc/nixos/</4> and run <5>nixos-rebuild switch</5>.
+= | ./CHEATSHEET.md
+167 | Commands and keys.
+168 | NixOS operations, WireGuard and Home Manager checks, and the Hyprland bindings. Each command copies in one click.
+169 | NixOS & flakes
+170 | Health & VPN
+171 | Hyprland keys
+172 | Filter cheatsheet
+173 | filter commands or keys
+174 | Filter commands or keybindings
+175 | Rebuild and switch NixOS + Home Manager
+176 | Update all flake inputs
+177 | Update only the Zen Browser input
+178 | Rebuild the k3s worker node
+= | health
+180 | Home Manager service logs
+181 | WireGuard tunnel and NetworkManager ownership
+182 | Reload Waybar to preview CSS
+= | hyprland
+184 | Open Ghostty
+= | bind
+186 | Close the active window
+187 | App launcher (Wofi / Rofi)
+188 | <1>Super</1> + <2>R</2> or <3>Super</3> + <4>Space</4>
+189 | File manager (Thunar)
+190 | Clipboard history (cliphist + Rofi)
+191 | Region screenshot (grim + slurp)
+192 | Move focus / move the active window
+193 | The repository.
+194 | Flakes, Home Manager dotfiles, the homelab node, the kernel driver and this page, each in its own place.
+= | github.com/danny19862025/dotfiles
+196 | Browse ↗
+= | github.com/danny19862025
+198 | Other things I've built.
+199 | Free and open source, each with its own site. The Linux tools first, since they sit closest to these dotfiles.
+200 | Linux system & desktop tools
+201 | Native apps that fit a NixOS / Hyprland setup
+= | ArchEasy
+203 | Rust + GTK 4 software browser and system manager for Arch Linux: Pacman, AUR, Flatpak, GitHub builds and backups.
+= | Arch Linux
+= | Spotlight
+206 | Native Rust + GTK 4 launcher for apps, files, calculations, clipboard pins and local AI from one shortcut.
+= | Linux
+= | Prism Monitor
+209 | Always-on-top telemetry widget for game FPS, CPU and GPU temperatures, fan speeds and Bluetooth batteries.
+= | Windows · Linux
+211 | More apps
+212 | Desktop widgets, file tools and cross-platform utilities
+= | FileWheel
+214 | Rust + GTK 4 radial drag-and-drop converter for images, audio, video, documents and archives.
+= | Linux · Windows
+= | Orbit File Manager
+217 | File manager with tabs, multiple views, fuzzy search, quick preview, themes and locked folders.
+= | Sidestage
+219 | Favourite apps and minimised-window previews in one edge sidebar, after Stage Manager.
+= | Easy Notch
+221 | A desktop notch for the clock, weather, now playing, a focus timer, notes, clipboard and per-app volume.
+= | Still
+223 | A quiet desktop clock widget with 16 presets, no telemetry and no admin rights needed.
+224 | Everything else
+225 | Every repository, release binary and experiment, on the GitHub profile.
+= | @danny19862025
+227 | Danny's NixOS & Dotfiles
+= | NixOS 26.05 · Home Manager · Hyprland + GNOME · k3s
+229 | Repository
+= | README
+231 | Config vs Home
+232 | Footer
+233 | Copied
+234 | Failed

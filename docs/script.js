@@ -701,14 +701,14 @@ bind = , Print, exec, grim -g "$(slurp)" ~/Pictures/screenshot.png`,
       const original = span.textContent;
       try {
         await navigator.clipboard.writeText(text);
-        span.textContent = 'Copied';
+        span.textContent = tr('Copied');
         btn.classList.add('copied');
         setTimeout(() => {
           span.textContent = original;
           btn.classList.remove('copied');
         }, 1700);
       } catch {
-        span.textContent = 'Failed';
+        span.textContent = tr('Failed');
         setTimeout(() => {
           span.textContent = original;
         }, 1500);

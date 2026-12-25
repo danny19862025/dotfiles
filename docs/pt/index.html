@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NixOS e Dotfiles do Danny — Linux declarativo, do desktop ao homelab</title>
+  <meta
+    name="description"
+    content="Configuração declarativa com NixOS 26.05 Flakes, Home Manager, desktop Hyprland + GNOME, driver de áudio CS8409 para MacBook, backups automáticos com rclone e homelab k3s."
+  />
+  <meta name="theme-color" content="#FFFCF0" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='8' y='8' width='240' height='240' rx='48' fill='%23FFFCF0' stroke='%23100F0F' stroke-width='12'/%3E%3Cg stroke='%23100F0F' stroke-width='14' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M112 100 H184 M156 100 L170 76'/%3E%3Cpath d='M112 100 H184 M156 100 L170 76' transform='rotate(60 128 128)'/%3E%3Cpath d='M112 100 H184 M156 100 L170 76' transform='rotate(120 128 128)'/%3E%3Cpath d='M112 100 H184 M156 100 L170 76' transform='rotate(180 128 128)'/%3E%3Cpath d='M112 100 H184 M156 100 L170 76' transform='rotate(240 128 128)'/%3E%3Cpath d='M112 100 H184 M156 100 L170 76' transform='rotate(300 128 128)'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="canonical" href="https://danny19862025.github.io/dotfiles/pt/">
+  <!-- hreflang -->
+  <link rel="alternate" hreflang="en" href="https://danny19862025.github.io/dotfiles/">
+  <link rel="alternate" hreflang="fa" href="https://danny19862025.github.io/dotfiles/fa/">
+  <link rel="alternate" hreflang="es" href="https://danny19862025.github.io/dotfiles/es/">
+  <link rel="alternate" hreflang="fr" href="https://danny19862025.github.io/dotfiles/fr/">
+  <link rel="alternate" hreflang="de" href="https://danny19862025.github.io/dotfiles/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://danny19862025.github.io/dotfiles/pt/">
+  <link rel="alternate" hreflang="ar" href="https://danny19862025.github.io/dotfiles/ar/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://danny19862025.github.io/dotfiles/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://danny19862025.github.io/dotfiles/">
+  <!-- /hreflang -->
+  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../lang.css" />
+</head>
+<body>
+  <!-- SVG filters: the highlighter's rough edge, paper creases, torn edge -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <filter id="rough">
+        <feTurbulence type="fractalNoise" baseFrequency=".08" numOctaves="4" />
+        <feDisplacementMap in="SourceGraphic" scale="5" />
+      </filter>
+      <filter id="crease">
+        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" stitchTiles="stitch" result="noise" />
+        <feDiffuseLighting in="noise" lighting-color="white" surfaceScale="3">
+          <feDistantLight azimuth="30" elevation="60" />
+        </feDiffuseLighting>
+      </filter>
+      <filter id="tear" x="0" y="-50%" width="100%" height="200%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.04 0.9" numOctaves="3" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="12" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="wide">
+      <a href="#top" class="brand">
+        <span>danny/dotfiles</span>
+        <span class="brand-version">nixos 26.05</span>
+      </a>
+      <nav class="nav" aria-label="Navegação principal">
+        <a href="#explorer">Explorador</a>
+        <a href="#hosts">Máquinas</a>
+        <a href="#architecture">Divisão</a>
+        <a href="#cheatsheet">Cola rápida</a>
+        <a href="#structure">Repo</a>
+      </nav>
+      <!-- languages --><details class="lang" translate="no"><summary aria-label="Language: Português (Brasil)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/></svg><span class="lang-name">Português (Brasil)</span></summary><ul><li><a href="../" lang="en" hreflang="en">English</a></li><li><a href="../fa/" lang="fa" hreflang="fa">فارسی</a></li><li><a href="../es/" lang="es" hreflang="es">Español</a></li><li><a href="../fr/" lang="fr" hreflang="fr">Français</a></li><li><a href="../de/" lang="de" hreflang="de">Deutsch</a></li><li><a href="../pt/" lang="pt-BR" hreflang="pt-BR" aria-current="true">Português (Brasil)</a></li><li><a href="../ar/" lang="ar" hreflang="ar">العربية</a></li><li><a href="../zh/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></li></ul></details><!-- /languages -->
+      <a class="btn btn--line btn--sm" href="https://github.com/danny19862025/dotfiles" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ======================= HERO ======================= -->
+    <section class="hero">
+      <div class="wrap">
+        <div class="hero-emblem hero-reveal-right" data-hero-step="0">
+          <svg viewBox="0 0 256 256" fill="none" aria-hidden="true">
+            <rect x="8" y="8" width="240" height="240" rx="48" stroke="currentColor" stroke-width="10" />
+            <g stroke="currentColor" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M112 100 H184 M156 100 L170 76" />
+              <path d="M112 100 H184 M156 100 L170 76" transform="rotate(60 128 128)" />
+              <path d="M112 100 H184 M156 100 L170 76" transform="rotate(120 128 128)" />
+              <path d="M112 100 H184 M156 100 L170 76" transform="rotate(180 128 128)" />
+              <path d="M112 100 H184 M156 100 L170 76" transform="rotate(240 128 128)" />
+              <path d="M112 100 H184 M156 100 L170 76" transform="rotate(300 128 128)" />
+            </g>
+          </svg>
+          <span class="label">/etc/nixos · flake.nix</span>
+        </div>
+
+        <h1 class="hero-reveal-right" data-hero-step="1">Linux declarativo, do desktop ao homelab.</h1>
+
+        <p class="lede hero-reveal-right" data-hero-step="2">
+          O flake NixOS do Danny para uma estação de trabalho TokyoNight e um nó k3s. Serviços e drivers são <mark class="hl-green" data-split>definidos para todo o sistema</mark>, shell e terminal <mark class="hl-blue" data-split>por usuário</mark>, Hyprland e Waybar <mark class="hl-orange" data-split>vêm por link de dotfiles</mark>, e nada em <code>~/.config</code> é <mark class="hl-red" data-split>editado à mão</mark>.
+        </p>
+
+        <div class="cta hero-reveal-right" data-hero-step="3">
+          <a class="btn btn--fill" href="https://github.com/danny19862025/dotfiles" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg> Ver o repositório
+          </a>
+          <a class="btn btn--line" href="#explorer">Abrir o explorador</a>
+        </div>
+
+        <p class="hero-meta hero-reveal-right" data-hero-step="4">
+          <span>NixOS 26.05 · Home Manager</span>
+          <span>GNOME (GDM) + Hyprland</span>
+          <span>k3s agent 192.168.0.11</span>
+          <span>Tailscale · WireGuard · rclone</span>
+        </p>
+      </div>
+
+      <div class="wrap">
+        <div id="how-to-rebuild" class="rebuild paper tilt hero-reveal-right" data-hero-step="5">
+          <div class="rebuild-head">
+            <div>
+              <h2>Reconstruir e trocar</h2>
+              <p class="rebuild-sub">Um só comando de flake aplica juntos pacotes, serviços, Home Manager e todos os dotfiles com link.</p>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Destino da reconstrução">
+              <button type="button" class="tab active" role="tab" aria-selected="true" data-quick-host="nixos">nixos</button>
+              <button type="button" class="tab" role="tab" aria-selected="false" data-quick-host="asus-worker">asus-worker</button>
+            </div>
+          </div>
+
+          <div class="quick-panel active" data-quick-panel="nixos">
+            <ol class="steps">
+              <li><strong>Edite a fonte</strong>Altere <code>configuration.nix</code>, <code>home.nix</code> ou <code>dotfiles/*</code> em <code>/etc/nixos</code>.</li>
+              <li><strong>Reconstrua o flake</strong>NixOS e Home Manager trocam juntos, com volta atrás se algo quebrar.</li>
+              <li><strong>Atualize as entradas</strong>Rode <code>sudo nix flake update</code> ou atualize só o <code>zen-browser</code>.</li>
+            </ol>
+            <div class="cmd">
+              <pre><code>cd /etc/nixos &amp;&amp; sudo nixos-rebuild switch --flake .#nixos</code></pre>
+              <button type="button" class="copy-btn" data-copy="cd /etc/nixos && sudo nixos-rebuild switch --flake .#nixos"><span>Copiar</span></button>
+            </div>
+          </div>
+
+          <div class="quick-panel" data-quick-panel="asus-worker">
+            <ol class="steps">
+              <li><strong>Coloque o token do k3s</strong>O token do cluster fica em <code>/etc/k3s-token</code>.</li>
+              <li><strong>Aplique o flake do nó</strong>Define o IP fixo <code>192.168.0.11/24</code>, o firewall e o agente <code>k3s</code>.</li>
+              <li><strong>Confira o nó</strong>Ele entra no control plane em <code>192.168.0.10:6443</code>; o <code>kubectl</code> está instalado.</li>
+            </ol>
+            <div class="cmd">
+              <pre><code>cd /etc/nixos &amp;&amp; sudo nixos-rebuild switch --flake ./asus-worker#asus-worker</code></pre>
+              <button type="button" class="copy-btn" data-copy="cd /etc/nixos && sudo nixos-rebuild switch --flake ./asus-worker#asus-worker"><span>Copiar</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= EXPLORER (on the shore) ======================= -->
+    <section id="explorer" class="shore">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">./explorer</p>
+          <h2 class="slide-from-right delay-1">O terminal, como aparece na estação de trabalho.</h2>
+          <p class="slide-from-right delay-2">
+            A saudação <code>fastfetch</code> no Ghostty, os arquivos reais do flake e seis paletas para testar. Filtre a lista ou copie qualquer visão.
+          </p>
+        </div>
+
+        <div id="themes" class="theme-bar slide-from-right">
+          <span>Paleta: <strong id="active-theme-name">TokyoNight Moon</strong></span>
+          <div class="theme-pills" id="theme-pills" role="group" aria-label="Escolher paleta da prévia"></div>
+        </div>
+
+        <div class="slide-from-right delay-1">
+          <div class="sim-window" id="dotfiles-sim" translate="no">
+            <div class="sim-topbar">
+              <div class="sim-topbar-left">
+                <div class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="sim-tabs" id="sim-tabs" role="tablist" aria-label="Config views"></div>
+              </div>
+              <div class="sim-topbar-right">
+                <span class="sim-meta-tag" id="sim-meta-tag">ghostty · 0.85 opacity</span>
+                <button type="button" class="sim-copy-btn" id="sim-copy-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy view</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="sim-pathbar">
+              <div class="sim-path">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                <span id="sim-current-path">~/dotfiles/ghostty — fastfetch</span>
+              </div>
+              <label class="sim-search-wrap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="sim-filter-input" placeholder="filter files" aria-label="Filter repository files" />
+              </label>
+            </div>
+
+            <div class="sim-body">
+              <aside class="sim-sidebar">
+                <div class="sim-sidebar-heading">flake &amp; dotfiles</div>
+                <div class="sim-file-list" id="sim-file-list"></div>
+                <div class="sim-palette-card">
+                  <div class="sim-sidebar-heading">palette</div>
+                  <div class="sim-swatches" id="sim-swatches"></div>
+                </div>
+              </aside>
+              <div class="sim-content" id="sim-content"></div>
+            </div>
+
+            <div class="sim-statusbar">
+              <span id="sim-status-left">NixOS 26.05 · 6 tracked views · Host: nixos</span>
+              <span>FantasqueSansM Nerd Font Mono · Home Manager</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= STACK ======================= -->
+    <section id="stack" class="sec">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">./stack</p>
+          <h2 class="slide-from-right delay-1">Tudo declarado, tudo no git.</h2>
+          <p class="slide-from-right delay-2">
+            O visual do desktop, o prompt, os timers de backup e o módulo do kernel vivem no Nix, então reconstruir deixa a máquina exatamente como estava.
+          </p>
+          <div class="filters slide-from-right delay-3" role="group" aria-label="Filtrar a seleção" id="stack-filters">
+            <button type="button" class="tab active" data-stack-filter="all">Tudo</button>
+            <button type="button" class="tab" data-stack-filter="desktop">Desktop e shell</button>
+            <button type="button" class="tab" data-stack-filter="ops">Operação e backups</button>
+            <button type="button" class="tab" data-stack-filter="hardware">Hardware e flakes</button>
+          </div>
+        </div>
+
+        <div class="cards" id="stack-grid">
+          <article class="card paper tilt slide-from-right" style="--r:-0.4deg" data-stack-cat="desktop">
+            <div class="card-meta"><span>dotfiles/hypr</span><span>Wayland + GDM</span></div>
+            <h3>Hyprland, com GNOME no dia a dia</h3>
+            <p>GNOME com GDM e NetworkManager é a sessão estável de todo dia. Ao lado há uma configuração completa do Hyprland, ligada de forma declarativa pelo Home Manager.</p>
+            <ul class="ticks">
+              <li>Animações Bezier, desfoque em 2 passadas e cantos de 15 px</li>
+              <li>Waybar vertical à direita com MPRIS, controle de áudio e SwayNC</li>
+              <li>Lançadores Wofi e Rofi, menu de energia Wlogout, área de transferência cliphist e cores Pywal</li>
+            </ul>
+          </article>
+
+          <article class="card paper tilt slide-from-right delay-1" style="--r:0.5deg" data-stack-cat="desktop">
+            <div class="card-meta"><span>programs.ghostty</span><span>opacidade 0.85</span></div>
+            <h3>Terminal Ghostty</h3>
+            <p>Gerenciado pelo Home Manager com cores TokyoNight Moon, fundo translúcido e uma Nerd Font.</p>
+            <ul class="ticks">
+              <li>TokyoNight Moon com opacidade 0.85</li>
+              <li>FantasqueSansM Nerd Font Mono, 16 pt</li>
+              <li>Janela padrão de 110×45, temas do Kitty como reserva</li>
+            </ul>
+          </article>
+
+          <article class="card paper tilt slide-from-right delay-1" style="--r:-0.3deg" data-stack-cat="desktop">
+            <div class="card-meta"><span>programs.zsh</span><span>starship</span></div>
+            <h3>Zsh, Starship e Neovim</h3>
+            <p>O shell recebe com <code>fastfetch</code>, sugestões automáticas, realce de sintaxe e Neovim como editor padrão.</p>
+            <ul class="ticks">
+              <li>Segmentos do Starship para Git, Rust, Go, Node, Bun e PHP</li>
+              <li><code>bat</code> no lugar de <code>cat</code>, <code>ll</code> no de <code>ls -la</code></li>
+              <li>Neovim com os apelidos <code>vi</code> e <code>vim</code></li>
+            </ul>
+          </article>
+
+          <article class="card paper tilt slide-from-right delay-2" style="--r:0.35deg" data-stack-cat="ops">
+            <div class="card-meta"><span>systemd.user.timers</span><span>rclone</span></div>
+            <h3>Backups de hora em hora com rclone</h3>
+            <p>Um timer systemd de usuário sincroniza <code>~/Documents</code> com <code>NixosBackup:NixosBackup</code> quando a rede está ativa.</p>
+            <ul class="ticks">
+              <li>Cinco minutos após o boot e depois a cada hora</li>
+              <li>Tailscale e WireGuard (UDP 51820)</li>
+              <li>Limpeza semanal do store, <code>--delete-older-than 7d</code></li>
+            </ul>
+          </article>
+
+          <article class="card paper tilt slide-from-right delay-2" style="--r:-0.5deg" data-stack-cat="hardware">
+            <div class="card-meta"><span>packages/</span><span>módulo do kernel</span></div>
+            <h3>Driver de áudio CS8409 para MacBook</h3>
+            <p>Uma derivação Nix (<code>packages/snd-hda-cs8409.nix</code>) que corrige e compila o áudio Cirrus Logic CS8409 dos MacBook Pro 2016/2017.</p>
+            <ul class="ticks">
+              <li>Compilação reproduzível do módulo fora da árvore</li>
+              <li>PipeWire com ALSA de 32 bits e Pulse</li>
+              <li>systemd-boot EFI, store do Nix otimizado automaticamente</li>
+            </ul>
+          </article>
+
+          <article class="card paper tilt slide-from-right delay-3" style="--r:0.3deg" data-stack-cat="hardware">
+            <div class="card-meta"><span>flake.nix</span><span>inputs</span></div>
+            <h3>Um nixpkgs compartilhado</h3>
+            <p>Fixado em <code>nixos-26.05</code>; <code>zen-browser</code> e <code>home-manager</code> seguem a mesma entrada <code>nixpkgs</code>, então nada é baixado duas vezes.</p>
+            <ul class="ticks">
+              <li>Uma só avaliação do nixpkgs via <code>follows</code></li>
+              <li>Proteção <code>backupFileExtension = "backup"</code></li>
+              <li>Zen Browser, Brave, Firefox e Claude Code instalados</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= HOSTS ======================= -->
+    <section id="hosts" class="sec">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">./hosts</p>
+          <h2 class="slide-from-right delay-1">Duas máquinas, um flake.</h2>
+          <p class="slide-from-right delay-2">Uma estação gráfica e um nó Kubernetes sem tela, ambos versionados e reconstruídos do mesmo repositório.</p>
+        </div>
+
+        <div class="slide-from-right">
+          <div class="host-switcher tabs" role="tablist" aria-label="Escolher máquina">
+            <button type="button" class="tab active" role="tab" aria-selected="true" data-host="nixos">nixos · estação de trabalho</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-host="asus-worker">asus-worker · k3s</button>
+          </div>
+
+          <article class="host-card paper active" data-host-panel="nixos">
+            <div class="host-card-head">
+              <div>
+                <h3>nixos, a estação do dia a dia</h3>
+                <p class="host-desc">Desktop NixOS 26.05 com GNOME no dia a dia, Hyprland completo, Home Manager para o usuário, Tailscale e WireGuard, e backups automáticos na nuvem.</p>
+                <div class="format-tags"><span>NixOS 26.05</span><span>x86_64-linux</span><span>Home Manager</span><span>Australia/Sydney</span></div>
+              </div>
+              <button type="button" class="copy-btn" data-copy="sudo nixos-rebuild switch --flake .#nixos"><span>Copiar comando de reconstrução</span></button>
+            </div>
+            <div class="host-spec-grid">
+              <div><h4>desktop</h4><ul><li>GNOME + GDM, a sessão principal</li><li>Hyprland com Pywal, desfoque e cantos arredondados</li><li>Waybar à direita, SwayNC, Wlogout</li><li>Wofi e Rofi, área de transferência cliphist</li></ul></div>
+              <div><h4>apps e desenvolvimento</h4><ul><li>Zen Browser (entrada do flake), Brave, Firefox</li><li>Ghostty (TokyoNight Moon), Kitty, tmux</li><li>Neovim, Claude Code, git, bat, btop, htop</li><li>Flatpak, PipeWire (ALSA de 32 bits + Pulse)</li></ul></div>
+              <div><h4>rede e operação</h4><ul><li>Tailscale, WireGuard (UDP 51820), OpenSSH</li><li>NetworkManager + wpa_supplicant</li><li>timers do rclone → <code>NixosBackup</code></li><li>Limpeza semanal do Nix, 7 dias mantidos</li></ul></div>
+              <div><h4>hardware e idioma</h4><ul><li><code>Australia/Sydney</code>, <code>en_AU.UTF-8</code></li><li>derivação <code>snd-hda-cs8409.nix</code></li><li>Áudio CS8409, MacBook Pro 2016/2017</li><li>systemd-boot EFI, store otimizado</li></ul></div>
+            </div>
+          </article>
+
+          <article class="host-card paper" data-host-panel="asus-worker">
+            <div class="host-card-head">
+              <div>
+                <h3>asus-worker, o agente k3s</h3>
+                <p class="host-desc">Um servidor NixOS 26.05 mínimo que entra no cluster Kubernetes de casa, com rede fixa e firewall fechado declarados no flake.</p>
+                <div class="format-tags"><span>NixOS 26.05</span><span>k3s agent</span><span>192.168.0.11/24</span><span>enp2s0 static</span></div>
+              </div>
+              <button type="button" class="copy-btn" data-copy="sudo nixos-rebuild switch --flake ./asus-worker#asus-worker"><span>Copiar comando do nó</span></button>
+            </div>
+            <div class="host-spec-grid">
+              <div><h4>kubernetes</h4><ul><li>Papel <code>agent</code>, <code>--node-name=asus-worker</code></li><li>Servidor <code>https://192.168.0.10:6443</code></li><li>Token de <code>/etc/k3s-token</code></li><li><code>kubectl</code> instalado</li></ul></div>
+              <div><h4>rede</h4><ul><li><code>enp2s0</code>, sem DHCP</li><li>Fixo <code>192.168.0.11/24</code></li><li>Gateway <code>192.168.0.1</code></li><li>DNS <code>192.168.0.10</code>, <code>1.1.1.1</code></li></ul></div>
+              <div><h4>firewall e ssh</h4><ul><li>Firewall ligado</li><li>TCP <code>22</code> (SSH), <code>10250</code> (kubelet)</li><li>UDP <code>8472</code> (Flannel VXLAN)</li><li><code>PermitRootLogin = "no"</code></li></ul></div>
+              <div><h4>shell e ferramentas</h4><ul><li>Zsh com sugestões e realce</li><li><code>vim</code>, <code>git</code>, <code>curl</code>, <code>wget</code></li><li><code>btop</code>, <code>htop</code>, <code>bat</code>, <code>fastfetch</code></li><li><code>nix-command</code> e <code>flakes</code> ligados</li></ul></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= CONFIG SPLIT ======================= -->
+    <section id="architecture" class="sec">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">./CONFIG-VS-HOME.md</p>
+          <h2 class="slide-from-right delay-1">A cor diz onde cada ajuste vive.</h2>
+          <p class="slide-from-right delay-2">Uma pergunta decide: <em>isso afeta todos os usuários da máquina ou só a minha conta?</em></p>
+        </div>
+
+        <div class="key">
+          <div class="slide-from-right"><h3><mark class="hl-green">Todo o sistema</mark></h3><p>Todos os usuários. Fica em <code>configuration.nix</code>.</p></div>
+          <div class="slide-from-right delay-1"><h3><mark class="hl-blue">Por usuário</mark></h3><p>Só <code>danny</code>. Fica em <code>home.nix</code>.</p></div>
+          <div class="slide-from-right delay-2"><h3><mark class="hl-orange">Com link</mark></h3><p>Arquivos brutos em <code>dotfiles/</code>, ligados pelo Home Manager.</p></div>
+          <div class="slide-from-right delay-3"><h3><mark class="hl-red">Só leitura</mark></h3><p>O resultado em <code>~/.config</code>. Nunca edite ali.</p></div>
+        </div>
+
+        <div class="split-sheet paper tilt slide-from-right">
+          <div class="split-col">
+            <h3>/etc/nixos/configuration.nix <span>· sistema</span></h3>
+            <ul>
+              <li><mark class="hl-green">Nome da máquina</mark>, fuso horário (<code>Australia/Sydney</code>) e idioma</li>
+              <li><mark class="hl-green">Serviços</mark>: Tailscale, OpenSSH, PipeWire, CUPS, GDM</li>
+              <li>Bootloader, <mark class="hl-green" data-split>módulo CS8409</mark> e regras de firewall</li>
+              <li>Pacotes do sistema em <code>environment.systemPackages</code></li>
+              <li><mark class="hl-green" data-split>Timers do rclone</mark> e limpeza semanal do Nix</li>
+            </ul>
+          </div>
+          <div class="split-col">
+            <h3>/etc/nixos/home.nix <span>· usuário</span></h3>
+            <ul>
+              <li><mark class="hl-blue" data-split>Identidade do Git</mark> (<code>programs.git</code>) e ferramentas do usuário</li>
+              <li><mark class="hl-blue" data-split>Apelidos do Zsh</mark>, sugestões e Starship</li>
+              <li><mark class="hl-blue" data-split>Tema do Ghostty</mark>, opacidade e Nerd Font</li>
+              <li>Neovim como editor padrão (apelidos <code>vi</code> / <code>vim</code>)</li>
+              <li>Links recursivos para <mark class="hl-orange">hypr</mark>, <mark class="hl-orange">waybar</mark>, <mark class="hl-orange">rofi</mark>, <mark class="hl-orange">wofi</mark>, <mark class="hl-orange">wlogout</mark></li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="rule-note slide-from-right delay-1">
+          <strong>A única regra:</strong> os arquivos que o Home Manager gerencia em <code>~/.config/</code> são <mark class="hl-red" data-split>links só de leitura para o store do Nix</mark>. Edite em <code>/etc/nixos/</code> e rode <code>nixos-rebuild switch</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ======================= CHEATSHEET ======================= -->
+    <section id="cheatsheet" class="sec">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">./CHEATSHEET.md</p>
+          <h2 class="slide-from-right delay-1">Comandos e teclas.</h2>
+          <p class="slide-from-right delay-2">Operações do NixOS, verificações do WireGuard e do Home Manager e os atalhos do Hyprland. Cada comando é copiado com um clique.</p>
+        </div>
+
+        <div class="slide-from-right">
+          <div class="cheat-toolbar">
+            <div class="filters" role="group" aria-label="Filtrar a cola rápida">
+              <button type="button" class="tab active" data-cheat-filter="all">Tudo</button>
+              <button type="button" class="tab" data-cheat-filter="nixos">NixOS e flakes</button>
+              <button type="button" class="tab" data-cheat-filter="health">Saúde e VPN</button>
+              <button type="button" class="tab" data-cheat-filter="hypr">Teclas do Hyprland</button>
+            </div>
+            <label class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="cheat-search" placeholder="filtrar comandos ou teclas" aria-label="Filtrar comandos ou atalhos de teclado" />
+            </label>
+          </div>
+
+          <div class="cheat-list" id="cheat-list">
+            <div class="cheat-row" data-cat="nixos">
+              <span class="cheat-cat">nixos</span>
+              <div class="cheat-info"><strong>Reconstruir e trocar NixOS + Home Manager</strong><code>sudo nixos-rebuild switch --flake .#nixos</code></div>
+              <button type="button" class="copy-btn" data-copy="sudo nixos-rebuild switch --flake .#nixos"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="nixos">
+              <span class="cheat-cat">nixos</span>
+              <div class="cheat-info"><strong>Atualizar todas as entradas do flake</strong><code>sudo nix flake update</code></div>
+              <button type="button" class="copy-btn" data-copy="sudo nix flake update"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="nixos">
+              <span class="cheat-cat">nixos</span>
+              <div class="cheat-info"><strong>Atualizar só o Zen Browser</strong><code>sudo nix flake lock --update-input zen-browser</code></div>
+              <button type="button" class="copy-btn" data-copy="sudo nix flake lock --update-input zen-browser"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="nixos">
+              <span class="cheat-cat">nixos</span>
+              <div class="cheat-info"><strong>Reconstruir o nó k3s</strong><code>sudo nixos-rebuild switch --flake ./asus-worker#asus-worker</code></div>
+              <button type="button" class="copy-btn" data-copy="sudo nixos-rebuild switch --flake ./asus-worker#asus-worker"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="health">
+              <span class="cheat-cat">health</span>
+              <div class="cheat-info"><strong>Logs do serviço Home Manager</strong><code>journalctl -u home-manager-danny.service -n 40 --no-pager</code></div>
+              <button type="button" class="copy-btn" data-copy="journalctl -u home-manager-danny.service -n 40 --no-pager"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="health">
+              <span class="cheat-cat">health</span>
+              <div class="cheat-info"><strong>Túnel WireGuard e controle do NetworkManager</strong><code>nmcli connection show &amp;&amp; sudo wg show</code></div>
+              <button type="button" class="copy-btn" data-copy="nmcli connection show && sudo wg show"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="health">
+              <span class="cheat-cat">health</span>
+              <div class="cheat-info"><strong>Recarregar a Waybar para ver o CSS</strong><code>killall waybar &amp;&amp; waybar &amp;</code></div>
+              <button type="button" class="copy-btn" data-copy="killall waybar && waybar &"><span>Copiar</span></button>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Abrir o Ghostty</strong><div class="kbd-line"><kbd>Super</kbd> + <kbd>Q</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Fechar a janela ativa</strong><div class="kbd-line"><kbd>Super</kbd> + <kbd>C</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Lançador de apps (Wofi / Rofi)</strong><div class="kbd-line"><kbd>Super</kbd> + <kbd>R</kbd> ou <kbd>Super</kbd> + <kbd>Space</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Gerenciador de arquivos (Thunar)</strong><div class="kbd-line"><kbd>Super</kbd> + <kbd>E</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Histórico da área de transferência (cliphist + Rofi)</strong><div class="kbd-line"><kbd>Super</kbd> + <kbd>V</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Captura de uma região (grim + slurp)</strong><div class="kbd-line"><kbd>Print</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+            <div class="cheat-row" data-cat="hypr">
+              <span class="cheat-cat">hyprland</span>
+              <div class="cheat-info"><strong>Mover o foco / mover a janela ativa</strong><div class="kbd-line"><kbd>Super</kbd> + <kbd>Arrows</kbd> / <kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>Arrows</kbd></div></div>
+              <span class="key-note">bind</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= REPO ======================= -->
+    <section id="structure" class="sec">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">./</p>
+          <h2 class="slide-from-right delay-1">O repositório.</h2>
+          <p class="slide-from-right delay-2">Flakes, dotfiles do Home Manager, o nó de casa, o driver do kernel e esta página, cada um no seu lugar.</p>
+        </div>
+
+        <div class="tree slide-from-right">
+          <div class="tree-bar">
+            <div class="traffic-lights" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>github.com/danny19862025/dotfiles</span>
+            <a href="https://github.com/danny19862025/dotfiles" target="_blank" rel="noopener noreferrer">Explorar ↗</a>
+          </div>
+<pre><code><span class="t-dir">danny19862025/dotfiles</span>
+├── <span class="t-file">flake.nix</span>                  <span class="t-note"># NixOS 26.05 + Home Manager + Zen Browser flake</span>
+├── <span class="t-file">configuration.nix</span>          <span class="t-note"># workstation system config (GNOME, Hyprland, Tailscale, rclone)</span>
+├── <span class="t-file">home.nix</span>                   <span class="t-note"># user config (zsh, starship, ghostty, neovim, git, dotfiles)</span>
+├── <span class="t-dir">dotfiles/</span>                  <span class="t-note"># Home Manager symlinked configs (~/.config/*)</span>
+│   ├── <span class="t-dir">hypr/</span>                  <span class="t-note"># hyprland.conf, hyprpaper, hypridle, hyprlock</span>
+│   ├── <span class="t-dir">waybar/</span>                <span class="t-note"># right-side vertical bar config &amp; style.css</span>
+│   └── <span class="t-dir">rofi/  wofi/  wlogout/</span> <span class="t-note"># launchers &amp; power menu</span>
+├── <span class="t-dir">asus-worker/</span>               <span class="t-note"># homelab k3s agent flake &amp; static networking</span>
+├── <span class="t-dir">packages/</span>
+│   └── <span class="t-file">snd-hda-cs8409.nix</span>     <span class="t-note"># MacBook Pro Cirrus CS8409 HDA kernel driver</span>
+├── <span class="t-dir">.config/</span>                   <span class="t-note"># starship.toml, kitty themes, btop, htop, quickshell, gtk</span>
+├── <span class="t-dir">docs/</span>                      <span class="t-note"># this page (GitHub Pages)</span>
+├── <span class="t-file">CHEATSHEET.md</span>              <span class="t-note"># rebuild, WireGuard &amp; health-check guide</span>
+└── <span class="t-file">CONFIG-VS-HOME.md</span>          <span class="t-note"># configuration.nix vs home.nix</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= MORE APPS ======================= -->
+    <section id="more-apps" class="sec" aria-labelledby="more-apps-title">
+      <div class="wide">
+        <div class="sec-head">
+          <p class="label slide-from-right">github.com/danny19862025</p>
+          <h2 id="more-apps-title" class="slide-from-right delay-1">Outras coisas que eu criei.</h2>
+          <p class="slide-from-right delay-2">Grátis e de código aberto, cada uma com seu site. Primeiro as de Linux, mais próximas destes dotfiles.</p>
+        </div>
+
+        <div class="apps-group slide-from-right">
+          <div class="apps-group-head">
+            <h3>Ferramentas de sistema e desktop Linux</h3>
+            <p>Apps nativos para um ambiente NixOS / Hyprland</p>
+          </div>
+          <div class="apps">
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/ArchEasy/" target="_blank" rel="noopener noreferrer">ArchEasy</a></h4>
+              <p>Navegador de software e gerenciador do sistema em Rust + GTK 4 para Arch Linux: Pacman, AUR, Flatpak, builds do GitHub e backups.</p>
+              <div class="app-foot"><span>Arch Linux</span><a href="https://github.com/danny19862025/ArchEasy" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/spotlight/" target="_blank" rel="noopener noreferrer">Spotlight</a></h4>
+              <p>Lançador nativo em Rust + GTK 4 para apps, arquivos, cálculos, área de transferência e IA local com um só atalho.</p>
+              <div class="app-foot"><span>Linux</span><a href="https://github.com/danny19862025/spotlight" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/prism-monitor/" target="_blank" rel="noopener noreferrer">Prism Monitor</a></h4>
+              <p>Widget sempre visível com FPS do jogo, temperatura de CPU e GPU, velocidade das ventoinhas e baterias Bluetooth.</p>
+              <div class="app-foot"><span>Windows · Linux</span><a href="https://github.com/danny19862025/prism-monitor" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+          </div>
+        </div>
+
+        <div class="apps-group slide-from-right">
+          <div class="apps-group-head">
+            <h3>Mais apps</h3>
+            <p>Widgets, ferramentas de arquivos e utilitários multiplataforma</p>
+          </div>
+          <div class="apps">
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/FileWheel/" target="_blank" rel="noopener noreferrer">FileWheel</a></h4>
+              <p>Conversor radial em Rust + GTK 4 de arrastar e soltar para imagens, áudio, vídeo, documentos e arquivos compactados.</p>
+              <div class="app-foot"><span>Linux · Windows</span><a href="https://github.com/danny19862025/FileWheel" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/orbit-file-manager/" target="_blank" rel="noopener noreferrer">Orbit File Manager</a></h4>
+              <p>Gerenciador de arquivos com abas, várias visualizações, busca aproximada, prévia rápida, temas e pastas trancadas.</p>
+              <div class="app-foot"><span>Windows · Linux</span><a href="https://github.com/danny19862025/orbit-file-manager" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/sidestage/" target="_blank" rel="noopener noreferrer">Sidestage</a></h4>
+              <p>Apps favoritos e prévias de janelas minimizadas em uma barra lateral, no estilo do Stage Manager.</p>
+              <div class="app-foot"><span>Windows · Linux</span><a href="https://github.com/danny19862025/sidestage" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/easy-notch/" target="_blank" rel="noopener noreferrer">Easy Notch</a></h4>
+              <p>Um notch para desktop com relógio, clima, música atual, timer de foco, notas, área de transferência e volume por app.</p>
+              <div class="app-foot"><span>Windows · Linux</span><a href="https://github.com/danny19862025/easy-notch" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://danny19862025.github.io/still-clock/" target="_blank" rel="noopener noreferrer">Still</a></h4>
+              <p>Um widget de relógio discreto com 16 predefinições, sem telemetria e sem direitos de administrador.</p>
+              <div class="app-foot"><span>Windows · Linux</span><a href="https://github.com/danny19862025/still-clock" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+            </article>
+            <article class="app">
+              <h4><a href="https://github.com/danny19862025" target="_blank" rel="noopener noreferrer">Todo o resto</a></h4>
+              <p>Todos os repositórios, versões e experimentos no perfil do GitHub.</p>
+              <div class="app-foot"><span>@danny19862025</span></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wide">
+      <div>
+        <div class="footer-title">NixOS e Dotfiles do Danny</div>
+        <div class="footer-sub">NixOS 26.05 · Home Manager · Hyprland + GNOME · k3s</div>
+      </div>
+      <nav class="footer-links" aria-label="Rodapé">
+        <a href="#more-apps">Mais apps</a>
+        <a href="https://github.com/danny19862025/dotfiles" target="_blank" rel="noopener noreferrer">Repositório</a>
+        <a href="https://github.com/danny19862025/dotfiles/blob/master/README.md" target="_blank" rel="noopener noreferrer">README</a>
+        <a href="https://github.com/danny19862025/dotfiles/blob/master/CHEATSHEET.md" target="_blank" rel="noopener noreferrer">Cola rápida</a>
+        <a href="https://github.com/danny19862025/dotfiles/blob/master/CONFIG-VS-HOME.md" target="_blank" rel="noopener noreferrer">Sistema ou usuário</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="application/json" id="js-text">{
+ "Copied": "Copiado",
+ "Failed": "Falhou"
+}</script>
+  <script src="../i18n.js"></script>
+  <script src="../script.js"></script>
+</body>
+</html>

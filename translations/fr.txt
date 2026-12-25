@@ -1,0 +1,183 @@
+1 | NixOS et Dotfiles de Danny — Un Linux déclaratif, du bureau au homelab
+2 | Configuration déclarative avec NixOS 26.05 Flakes, Home Manager, bureau Hyprland + GNOME, pilote audio CS8409 pour MacBook, sauvegardes rclone automatiques et homelab k3s.
+5 | Explorateur
+6 | Machines
+7 | Répartition
+8 | Aide-mémoire
+9 | Dépôt
+10 | Navigation principale
+13 | Un Linux déclaratif, du bureau au homelab.
+14 | Le flake NixOS de Danny pour un poste TokyoNight et un nœud k3s. Services et pilotes sont <1>définis pour tout le système</1>, shell et terminal <2>par utilisateur</2>, Hyprland et Waybar <3>liés depuis dotfiles</3>, et rien dans <4>~/.config</4> n’est <5>modifié à la main</5>.
+15 | <1/> Voir le dépôt
+16 | Ouvrir l’explorateur
+21 | Reconstruire et basculer
+22 | Une seule commande applique ensemble paquets, services, Home Manager et tous les dotfiles liés.
+25 | Cible de la reconstruction
+26 | <1>Modifiez la source</1>Changez <2>configuration.nix</2>, <3>home.nix</3> ou <4>dotfiles/*</4> dans <5>/etc/nixos</5>.
+27 | <1>Reconstruisez le flake</1>NixOS et Home Manager basculent ensemble, avec retour arrière en cas de problème.
+28 | <1>Mettez à jour les entrées</1>Lancez <2>sudo nix flake update</2>, ou ne mettez à jour que <3>zen-browser</3>.
+29 | Copier
+30 | <1>Placez le jeton k3s</1>Le jeton du cluster se trouve dans <2>/etc/k3s-token</2>.
+31 | <1>Appliquez le flake du nœud</1>Définit l’IP fixe <2>192.168.0.11/24</2>, le pare-feu et l’agent <3>k3s</3>.
+32 | <1>Vérifiez le nœud</1>Il rejoint le plan de contrôle sur <2>192.168.0.10:6443</2> ; <3>kubectl</3> est installé.
+34 | Le terminal, tel qu’il apparaît sur le poste.
+35 | L’accueil <1>fastfetch</1> dans Ghostty, les vrais fichiers du flake et six palettes pour les essayer. Filtrez la liste ou copiez une vue.
+36 | Palette : <1>TokyoNight Moon</1>
+37 | Choisir la palette de l’aperçu
+39 | Tout est déclaré, tout est dans git.
+40 | Le style du bureau, l’invite, les minuteries de sauvegarde et le module noyau vivent dans Nix : une reconstruction remet la machine exactement comme avant.
+41 | Tout
+42 | Bureau et shell
+43 | Exploitation et sauvegardes
+44 | Matériel et flakes
+45 | Filtrer la sélection
+48 | Hyprland, avec GNOME au quotidien
+49 | GNOME avec GDM et NetworkManager est la session stable de tous les jours. À côté, une configuration Hyprland complète, liée de façon déclarative par Home Manager.
+50 | Animations de Bézier, flou en 2 passes et angles de 15 px
+51 | Waybar verticale à droite avec MPRIS, réglage audio et SwayNC
+52 | Lanceurs Wofi et Rofi, menu d’arrêt Wlogout, presse-papiers cliphist et couleurs Pywal
+54 | opacité 0.85
+55 | Terminal Ghostty
+56 | Géré par Home Manager : couleurs TokyoNight Moon, fond translucide et Nerd Font.
+57 | TokyoNight Moon à 0.85 d’opacité
+58 | FantasqueSansM Nerd Font Mono, 16 pt
+59 | Fenêtre de 110×45 par défaut, thèmes Kitty en secours
+62 | Zsh, Starship et Neovim
+63 | Le shell accueille avec <1>fastfetch</1>, suggestions automatiques, coloration syntaxique et Neovim comme éditeur par défaut.
+64 | Segments Starship pour Git, Rust, Go, Node, Bun et PHP
+65 | <1>bat</1> remplace <2>cat</2>, <3>ll</3> remplace <4>ls -la</4>
+66 | Neovim avec les alias <1>vi</1> et <2>vim</2>
+69 | Sauvegardes rclone toutes les heures
+70 | Une minuterie systemd utilisateur synchronise <1>~/Documents</1> vers <2>NixosBackup:NixosBackup</2> dès que le réseau est actif.
+71 | Cinq minutes après le démarrage, puis chaque heure
+72 | Tailscale et WireGuard (UDP 51820)
+73 | Nettoyage hebdomadaire du store, <1>--delete-older-than 7d</1>
+75 | module noyau
+76 | Pilote audio CS8409 pour MacBook
+77 | Une dérivation Nix (<1>packages/snd-hda-cs8409.nix</1>) qui corrige et compile l’audio Cirrus Logic CS8409 des MacBook Pro 2016/2017.
+78 | Compilation reproductible du module hors arbre
+79 | PipeWire avec ALSA 32 bits et Pulse
+80 | systemd-boot EFI, store Nix optimisé automatiquement
+83 | Un seul nixpkgs, partagé
+84 | Fixé sur <1>nixos-26.05</1> ; <2>zen-browser</2> et <3>home-manager</3> suivent la même entrée <4>nixpkgs</4>, rien n’est téléchargé deux fois.
+85 | Une seule évaluation de nixpkgs via <1>follows</1>
+86 | Garde-fou <1>backupFileExtension = "backup"</1>
+87 | Zen Browser, Brave, Firefox et Claude Code installés
+89 | Deux machines, un flake.
+90 | Un poste graphique et un nœud Kubernetes sans écran, versionnés et reconstruits depuis le même dépôt.
+91 | nixos · poste de travail
+92 | asus-worker · k3s
+93 | Choisir la machine
+94 | nixos, le poste de tous les jours
+95 | Bureau NixOS 26.05 avec GNOME au quotidien, Hyprland complet, Home Manager pour l’utilisateur, Tailscale et WireGuard, et sauvegardes cloud automatiques.
+100 | Copier la commande de reconstruction
+101 | bureau
+102 | GNOME + GDM, la session principale
+103 | Hyprland avec Pywal, flou et angles arrondis
+104 | Waybar à droite, SwayNC, Wlogout
+105 | Wofi et Rofi, presse-papiers cliphist
+106 | applis et développement
+107 | Zen Browser (entrée du flake), Brave, Firefox
+108 | Ghostty (TokyoNight Moon), Kitty, tmux
+109 | Neovim, Claude Code, git, bat, btop, htop
+110 | Flatpak, PipeWire (ALSA 32 bits + Pulse)
+111 | réseau et exploitation
+112 | Tailscale, WireGuard (UDP 51820), OpenSSH
+113 | NetworkManager + wpa_supplicant
+114 | minuteries rclone → <1>NixosBackup</1>
+115 | Nettoyage Nix hebdomadaire, 7 jours conservés
+116 | matériel et langue
+117 | dérivation <1>snd-hda-cs8409.nix</1>
+118 | Audio CS8409, MacBook Pro 2016/2017
+119 | systemd-boot EFI, store optimisé
+120 | asus-worker, l’agent k3s
+121 | Un serveur NixOS 26.05 minimal qui rejoint le cluster Kubernetes de la maison, avec réseau fixe et pare-feu verrouillé déclarés dans le flake.
+124 | Copier la commande du nœud
+125 | kubernetes
+126 | Rôle <1>agent</1>, <2>--node-name=asus-worker</2>
+127 | Serveur <1>https://192.168.0.10:6443</1>
+128 | Jeton depuis <1>/etc/k3s-token</1>
+129 | <1>kubectl</1> installé
+130 | réseau
+131 | <1>enp2s0</1>, sans DHCP
+132 | Fixe <1>192.168.0.11/24</1>
+133 | Passerelle <1>192.168.0.1</1>
+134 | DNS <1>192.168.0.10</1>, <2>1.1.1.1</2>
+135 | pare-feu et ssh
+136 | Pare-feu actif
+137 | TCP <1>22</1> (SSH), <2>10250</2> (kubelet)
+138 | UDP <1>8472</1> (Flannel VXLAN)
+139 | shell et outils
+140 | Zsh avec suggestions et coloration
+141 | <1>nix-command</1> et <2>flakes</2> activés
+143 | La couleur dit où vit un réglage.
+144 | Une question suffit : <1>cela touche-t-il tous les utilisateurs de la machine, ou seulement mon compte ?</1>
+145 | Tout le système
+146 | Tous les utilisateurs. Dans <1>configuration.nix</1>.
+147 | Par utilisateur
+148 | Seulement <1>danny</1>. Dans <2>home.nix</2>.
+149 | Lié
+150 | Fichiers bruts de <1>dotfiles/</1>, liés par Home Manager.
+151 | Lecture seule
+152 | Le résultat dans <1>~/.config</1>. Ne le modifiez jamais là.
+153 | /etc/nixos/configuration.nix <1>· système</1>
+154 | <1>Nom d’hôte</1>, fuseau horaire (<2>Australia/Sydney</2>) et langue
+155 | <1>Services</1> : Tailscale, OpenSSH, PipeWire, CUPS, GDM
+156 | Chargeur d’amorçage, <1>module noyau CS8409</1> et pare-feu
+157 | Paquets système dans <1>environment.systemPackages</1>
+158 | <1>Minuteries rclone</1> et nettoyage Nix hebdomadaire
+159 | /etc/nixos/home.nix <1>· utilisateur</1>
+160 | <1>Identité Git</1> (<2>programs.git</2>) et outils de l’utilisateur
+161 | <1>Alias Zsh</1>, suggestions et Starship
+162 | <1>Thème Ghostty</1>, opacité et Nerd Font
+163 | Neovim comme éditeur par défaut (alias <1>vi</1> / <2>vim</2>)
+164 | Liens récursifs pour <1>hypr</1>, <2>waybar</2>, <3>rofi</3>, <4>wofi</4>, <5>wlogout</5>
+165 | <1>La seule règle :</1> les fichiers que Home Manager gère dans <2>~/.config/</2> sont des <3>liens en lecture seule vers le store Nix</3>. Modifiez dans <4>/etc/nixos/</4> et lancez <5>nixos-rebuild switch</5>.
+167 | Commandes et touches.
+168 | Opérations NixOS, vérifications WireGuard et Home Manager, raccourcis Hyprland. Chaque commande se copie d’un clic.
+169 | NixOS et flakes
+170 | État et VPN
+171 | Touches Hyprland
+172 | Filtrer l’aide-mémoire
+173 | filtrer commandes ou touches
+174 | Filtrer les commandes ou raccourcis
+175 | Reconstruire et basculer NixOS + Home Manager
+176 | Mettre à jour toutes les entrées du flake
+177 | Mettre à jour seulement Zen Browser
+178 | Reconstruire le nœud k3s
+180 | Journaux du service Home Manager
+181 | Tunnel WireGuard et gestion par NetworkManager
+182 | Recharger Waybar pour voir le CSS
+184 | Ouvrir Ghostty
+186 | Fermer la fenêtre active
+187 | Lanceur d’applis (Wofi / Rofi)
+188 | <1>Super</1> + <2>R</2> ou <3>Super</3> + <4>Space</4>
+189 | Gestionnaire de fichiers (Thunar)
+190 | Historique du presse-papiers (cliphist + Rofi)
+191 | Capture d’une zone (grim + slurp)
+192 | Déplacer le focus / la fenêtre active
+193 | Le dépôt.
+194 | Flakes, dotfiles Home Manager, nœud du homelab, pilote noyau et cette page, chacun à sa place.
+196 | Parcourir ↗
+198 | Mes autres réalisations.
+199 | Gratuites et open source, chacune avec son site. Les outils Linux d’abord, les plus proches de ces dotfiles.
+200 | Outils système et bureau Linux
+201 | Applis natives pour NixOS / Hyprland
+203 | Explorateur de logiciels et gestionnaire système en Rust + GTK 4 pour Arch Linux : Pacman, AUR, Flatpak, builds GitHub et sauvegardes.
+206 | Lanceur natif en Rust + GTK 4 : applis, fichiers, calculs, presse-papiers et IA locale d’un seul raccourci.
+209 | Widget toujours visible : FPS en jeu, températures CPU et GPU, vitesse des ventilateurs et batteries Bluetooth.
+211 | Autres applis
+212 | Widgets, outils de fichiers et utilitaires multiplateformes
+214 | Convertisseur radial en Rust + GTK 4 par glisser-déposer pour images, audio, vidéo, documents et archives.
+217 | Gestionnaire de fichiers avec onglets, plusieurs vues, recherche approximative, aperçu rapide, thèmes et dossiers verrouillés.
+219 | Applis favorites et aperçus de fenêtres réduites dans une barre latérale, à la manière de Stage Manager.
+221 | Une encoche de bureau pour l’horloge, la météo, la musique, un minuteur, des notes, le presse-papiers et le volume par appli.
+223 | Une horloge de bureau discrète, 16 préréglages, sans télémétrie ni droits d’administrateur.
+224 | Tout le reste
+225 | Tous les dépôts, versions et expériences, sur le profil GitHub.
+227 | NixOS et Dotfiles de Danny
+229 | Dépôt
+231 | Système ou utilisateur
+232 | Pied de page
+233 | Copié
+234 | Échec

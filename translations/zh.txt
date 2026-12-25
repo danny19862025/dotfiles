@@ -1,0 +1,183 @@
+1 | Danny 的 NixOS 与 Dotfiles — 从桌面到家庭实验室的声明式 Linux
+2 | 声明式 NixOS 26.05 Flakes、Home Manager、Hyprland + GNOME 桌面配置、自制 MacBook CS8409 音频驱动、rclone 自动备份和 k3s 家庭实验室。
+5 | 浏览器
+6 | 主机
+7 | 配置划分
+8 | 速查表
+9 | 仓库
+10 | 主导航
+13 | 声明式 Linux，从桌面到家庭实验室。
+14 | Danny 的 NixOS flake，用于一台 TokyoNight 工作站和一个 k3s 工作节点。服务和驱动<1>在系统级设置</1>，shell 和终端<2>按用户设置</2>，Hyprland 和 Waybar <3>从 dotfiles 链接而来</3>，<4>~/.config</4> 里的内容从不<5>手动编辑</5>。
+15 | <1/> 查看仓库
+16 | 打开配置浏览器
+21 | 重建并切换
+22 | 一条 flake 命令即可同时应用系统包、服务、Home Manager 和所有链接的 dotfiles。
+25 | 重建目标
+26 | <1>编辑源文件</1>在 <5>/etc/nixos</5> 下修改 <2>configuration.nix</2>、<3>home.nix</3> 或 <4>dotfiles/*</4>。
+27 | <1>重建 flake</1>NixOS 和 Home Manager 一起切换，出问题可以回滚。
+28 | <1>更新输入</1>运行 <2>sudo nix flake update</2>，或只更新 <3>zen-browser</3>。
+29 | 复制
+30 | <1>放置 k3s 令牌</1>集群加入令牌位于 <2>/etc/k3s-token</2>。
+31 | <1>应用工作节点 flake</1>设置静态 IP <2>192.168.0.11/24</2>、防火墙规则和 <3>k3s</3> 代理。
+32 | <1>检查节点</1>它会加入位于 <2>192.168.0.10:6443</2> 的控制平面；<3>kubectl</3> 已安装。
+34 | 终端在工作站上的真实样子。
+35 | Ghostty 的 <1>fastfetch</1> 欢迎界面、真实的 flake 文件，以及六套可试用的配色。可筛选文件列表，也可复制任意视图。
+36 | 配色：<1>TokyoNight Moon</1>
+37 | 选择预览配色
+39 | 一切皆声明，一切都在 git 中。
+40 | 桌面外观、shell 提示符、备份定时器和内核模块都写在 Nix 里，重建即可让机器恢复原样。
+41 | 全部
+42 | 桌面与 shell
+43 | 运维与备份
+44 | 硬件与 flakes
+45 | 筛选配置
+48 | Hyprland，日常使用 GNOME
+49 | 配合 GDM 和 NetworkManager 的 GNOME 是稳定的日常会话。旁边还有一套完整的 Hyprland 配置，通过 Home Manager 声明式链接。
+50 | 贝塞尔动画、两遍模糊和 15px 圆角
+51 | 靠右的竖向 Waybar，带 MPRIS、音量滑块和 SwayNC
+52 | Wofi 和 Rofi 启动器、Wlogout 电源菜单、cliphist 剪贴板和 Pywal 配色
+54 | 0.85 不透明度
+55 | Ghostty 终端
+56 | 由 Home Manager 管理，使用 TokyoNight Moon 配色、半透明背景和 Nerd Font。
+57 | TokyoNight Moon，不透明度 0.85
+58 | FantasqueSansM Nerd Font Mono，16pt
+59 | 默认窗口 110×45，保留 Kitty 主题备用
+62 | Zsh、Starship 和 Neovim
+63 | shell 以 <1>fastfetch</1> 迎接你，带自动建议、语法高亮，并以 Neovim 为默认编辑器。
+64 | 面向 Git、Rust、Go、Node、Bun 和 PHP 的 Starship 段
+65 | <1>bat</1> 代替 <2>cat</2>，<3>ll</3> 代替 <4>ls -la</4>
+66 | Neovim，带 <1>vi</1> 和 <2>vim</2> 别名
+69 | 每小时 rclone 备份
+70 | 网络就绪后，systemd 用户定时器会把 <1>~/Documents</1> 同步到 <2>NixosBackup:NixosBackup</2>。
+71 | 开机五分钟后运行，之后每小时一次
+72 | Tailscale 和 WireGuard（UDP 51820）
+73 | 每周清理 Nix store，<1>--delete-older-than 7d</1>
+75 | 内核模块
+76 | MacBook CS8409 音频驱动
+77 | 一个 Nix derivation（<1>packages/snd-hda-cs8409.nix</1>），为 2016/2017 款 MacBook Pro 修补并构建 Cirrus Logic CS8409 扬声器音频。
+78 | 可复现的树外模块构建
+79 | PipeWire，支持 32 位 ALSA 和 Pulse
+80 | systemd-boot EFI，自动优化的 Nix store
+83 | 共享同一个 nixpkgs
+84 | 固定在 <1>nixos-26.05</1>，<2>zen-browser</2> 和 <3>home-manager</3> 都跟随同一个 <4>nixpkgs</4> 输入，不会重复下载。
+85 | 通过 <1>follows</1> 只求值一次 nixpkgs
+86 | <1>backupFileExtension = "backup"</1> 保护
+87 | 已安装 Zen Browser、Brave、Firefox 和 Claude Code
+89 | 两台主机，一个 flake。
+90 | 一台图形工作站和一个无显示器的 Kubernetes 节点，都由同一个仓库进行版本管理和重建。
+91 | nixos · 工作站
+92 | asus-worker · k3s
+93 | 选择主机
+94 | nixos，日常工作站
+95 | NixOS 26.05 桌面，日常使用 GNOME，另有完整 Hyprland 配置、用户级 Home Manager、Tailscale 和 WireGuard，以及自动云备份。
+100 | 复制重建命令
+101 | 桌面
+102 | GNOME + GDM，主会话
+103 | Hyprland，带 Pywal、模糊和圆角
+104 | 右侧 Waybar、SwayNC、Wlogout
+105 | Wofi 和 Rofi、cliphist 剪贴板
+106 | 应用与开发
+107 | Zen Browser（flake 输入）、Brave、Firefox
+108 | Ghostty（TokyoNight Moon）、Kitty、tmux
+109 | Neovim、Claude Code、git、bat、btop、htop
+110 | Flatpak、PipeWire（32 位 ALSA + Pulse）
+111 | 网络与运维
+112 | Tailscale、WireGuard（UDP 51820）、OpenSSH
+113 | NetworkManager + wpa_supplicant
+114 | rclone 定时器 → <1>NixosBackup</1>
+115 | 每周清理 Nix，保留 7 天
+116 | 硬件与区域
+117 | <1>snd-hda-cs8409.nix</1> derivation
+118 | CS8409 音频，2016/2017 MacBook Pro
+119 | systemd-boot EFI，自动优化的 store
+120 | asus-worker，k3s 代理
+121 | 一台精简的 NixOS 26.05 服务器，加入家庭 Kubernetes 集群；静态网络和严格防火墙都在 flake 中声明。
+124 | 复制工作节点命令
+125 | kubernetes
+126 | 角色 <1>agent</1>，<2>--node-name=asus-worker</2>
+127 | 服务器 <1>https://192.168.0.10:6443</1>
+128 | 令牌来自 <1>/etc/k3s-token</1>
+129 | 已安装 <1>kubectl</1>
+130 | 网络
+131 | <1>enp2s0</1>，关闭 DHCP
+132 | 静态 <1>192.168.0.11/24</1>
+133 | 网关 <1>192.168.0.1</1>
+134 | DNS <1>192.168.0.10</1>、<2>1.1.1.1</2>
+135 | 防火墙与 ssh
+136 | 防火墙已开启
+137 | TCP <1>22</1>（SSH）、<2>10250</2>（kubelet）
+138 | UDP <1>8472</1>（Flannel VXLAN）
+139 | shell 与工具
+140 | Zsh，带自动建议和高亮
+141 | 已启用 <1>nix-command</1> 和 <2>flakes</2>
+143 | 颜色说明设置所在的位置。
+144 | 只需问一个问题：<1>它影响这台机器上的所有用户，还是只影响我的账户？</1>
+145 | 系统级
+146 | 所有用户。位于 <1>configuration.nix</1>。
+147 | 用户级
+148 | 仅 <1>danny</1>。位于 <2>home.nix</2>。
+149 | 链接
+150 | <1>dotfiles/</1> 中的原始配置文件，由 Home Manager 链接。
+151 | 只读
+152 | <1>~/.config</1> 中的结果。切勿在那里编辑。
+153 | /etc/nixos/configuration.nix <1>· 系统</1>
+154 | <1>主机名</1>、时区（<2>Australia/Sydney</2>）和区域设置
+155 | <1>服务</1>：Tailscale、OpenSSH、PipeWire、CUPS、GDM
+156 | 引导程序、<1>CS8409 内核模块</1>和防火墙规则
+157 | <1>environment.systemPackages</1> 中的系统包
+158 | <1>rclone 定时器</1>和每周 Nix 清理
+159 | /etc/nixos/home.nix <1>· 用户</1>
+160 | <1>Git 身份</1>（<2>programs.git</2>）和用户命令行工具
+161 | <1>Zsh 别名</1>、自动建议和 Starship
+162 | <1>Ghostty 主题</1>、不透明度和 Nerd Font
+163 | Neovim 作为默认编辑器（别名 <1>vi</1> / <2>vim</2>）
+164 | 递归链接 <1>hypr</1>、<2>waybar</2>、<3>rofi</3>、<4>wofi</4>、<5>wlogout</5>
+165 | <1>唯一的规则：</1>Home Manager 在 <2>~/.config/</2> 中管理的文件是<3>指向 Nix store 的只读链接</3>。请在 <4>/etc/nixos/</4> 下编辑，然后运行 <5>nixos-rebuild switch</5>。
+167 | 命令与按键。
+168 | NixOS 操作、WireGuard 和 Home Manager 检查，以及 Hyprland 快捷键。每条命令都可一键复制。
+169 | NixOS 与 flakes
+170 | 状态与 VPN
+171 | Hyprland 按键
+172 | 筛选速查表
+173 | 筛选命令或按键
+174 | 筛选命令或快捷键
+175 | 重建并切换 NixOS + Home Manager
+176 | 更新所有 flake 输入
+177 | 只更新 Zen Browser 输入
+178 | 重建 k3s 工作节点
+180 | Home Manager 服务日志
+181 | WireGuard 隧道与 NetworkManager 归属
+182 | 重新加载 Waybar 以预览 CSS
+184 | 打开 Ghostty
+186 | 关闭当前窗口
+187 | 应用启动器（Wofi / Rofi）
+188 | <1>Super</1> + <2>R</2> 或 <3>Super</3> + <4>Space</4>
+189 | 文件管理器（Thunar）
+190 | 剪贴板历史（cliphist + Rofi）
+191 | 区域截图（grim + slurp）
+192 | 移动焦点 / 移动当前窗口
+193 | 仓库。
+194 | Flakes、Home Manager dotfiles、家庭实验室节点、内核驱动和本页面，各归其位。
+196 | 浏览 ↗
+198 | 我做的其他东西。
+199 | 免费开源，各有网站。Linux 工具排在前面，因为它们与这些 dotfiles 关系最近。
+200 | Linux 系统与桌面工具
+201 | 适合 NixOS / Hyprland 的原生应用
+203 | 基于 Rust + GTK 4 的 Arch Linux 软件浏览器和系统管理器：Pacman、AUR、Flatpak、GitHub 构建和备份。
+206 | 基于 Rust + GTK 4 的原生启动器，一个快捷键即可使用应用、文件、计算、剪贴板和本地 AI。
+209 | 始终置顶的小组件，显示游戏 FPS、CPU 和 GPU 温度、风扇转速和蓝牙电量。
+211 | 更多应用
+212 | 桌面小组件、文件工具和跨平台实用程序
+214 | 基于 Rust + GTK 4 的径向拖放转换器，支持图片、音频、视频、文档和压缩包。
+217 | 带标签页、多种视图、模糊搜索、快速预览、主题和加锁文件夹的文件管理器。
+219 | 把常用应用和最小化窗口预览放进一个边缘侧边栏，灵感来自 Stage Manager。
+221 | 桌面刘海，显示时钟、天气、正在播放、专注计时、便签、剪贴板和按应用音量。
+223 | 安静的桌面时钟小组件，16 个预设，无遥测，无需管理员权限。
+224 | 其余一切
+225 | GitHub 主页上的所有仓库、发布版本和实验。
+227 | Danny 的 NixOS 与 Dotfiles
+229 | 仓库
+231 | 系统还是用户
+232 | 页脚
+233 | 已复制
+234 | 失败
