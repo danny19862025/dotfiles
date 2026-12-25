@@ -164,10 +164,14 @@ def js_strings():
         for match in JS_TEXT.finditer((ROOT / name).read_text(encoding="utf-8")):
             yield unescape(match[2]).strip()
     for name, keys in SITE.get("script_keys", {}).items():
-        pattern = rf"""\b(?:{'|'.join(keys)}):\s*(['"`])((?:\\.|(?!\1).)*)\1"""
+        pattern = rf"""\b(?:{'|'.join(keys)})["']?:\s*(['"`])((?:\\.|(?!\1).)*)\1"""
         for match in re.finditer(pattern, (ROOT / name).read_text(encoding="utf-8")):
             if has_words(match[2]):
                 yield unescape(match[2]).strip()
+    # Lists like  ripple: ['Ripple', 'Glowing rings']  keep the name and translate the rest.
+    for name in SITE.get("script_lists", []):
+        for match in re.finditer(r"^\s*\w+: \['[^'#]+'((?:, '[^']+')+)\],?$", (ROOT / name).read_text(encoding="utf-8"), re.M):
+            yield from re.findall(r"'([^']+)'", match[1])
 
 
 def read_entries(path):
@@ -204,6 +208,18 @@ def extract():
     print(f"{len(new)} new strings, {len(entries)} in total")
 
 
+def keep_order(text):
+    """In right-to-left text .NET, ~/bin or C# would show their punctuation on the wrong side; an invisible mark keeps it in place."""
+    depth, pieces = 0, MARK.split(text)
+    for index, piece in enumerate(pieces):
+        if MARK.fullmatch(piece):
+            depth += -1 if piece.startswith("</") else 0 if piece.endswith("/>") else 1
+        elif depth == 0:
+            piece = re.sub(r"(^|[\s(«“])(?=(?:[.~%/]{1,2}|--?)[A-Za-z])", "\\1\u200e", piece)
+            pieces[index] = re.sub(r"([A-Za-z][%#+]{1,2})(?=[\s()،؛:]|$)", "\\1\u200e", piece)
+    return "".join(pieces)
+
+
 def translator(language):
     english = read_entries(Path("translations/en.txt"))
     translated = read_entries(Path(f"translations/{language}.txt"))
@@ -212,6 +228,8 @@ def translator(language):
     if len(entries) != len(translated) or set(entries) != set(wanted):
         raise SystemExit(f"{language}: missing {sorted(set(wanted) - set(entries), key=int)}, unknown {sorted(set(entries) - set(wanted))}")
     table = {text: text if key == "=" else entries[key] for key, text in english}
+    if language in RIGHT_TO_LEFT:
+        table = {text: keep_order(value) for text, value in table.items()}
 
     def translate(text):
         if text not in table:
@@ -250,7 +268,7 @@ def relocate(raw):
             return url
         return "../" + url.removeprefix("./")
 
-    raw = re.sub(r'(\s(?:src|href|poster|data-(?:[\w-]+-)?src)=")([^"]*)"', lambda found: f'{found[1]}{fix(found[2])}"', raw)
+    raw = re.sub(r'(\s(?:src|href|poster|data-(?:[\w-]+-)?src|data-img)=")([^"]*)"', lambda found: f'{found[1]}{fix(found[2])}"', raw)
     raw = re.sub(r"(url\(['\"]?)([^'\")]+)", lambda found: found[1] + fix(found[2]), raw)
     return re.sub(r'(\ssrcset=")([^"]*)"', lambda found: found[1] + ", ".join(fix(item.strip()) for item in found[2].split(",")) + '"', raw)
 
